@@ -5,6 +5,7 @@ class ConexaoBanco:
     def __init__(self):
         self.conexao = None
         self.carregar_configuracoes()
+        self.conectado = False 
 
     def carregar_configuracoes(self):
         with open('oracle_conexao.json') as f:
@@ -13,22 +14,25 @@ class ConexaoBanco:
             self.password = config[0]['password']
             dsn_info = config[0]['dsn'].split(':')
             self.host = dsn_info[0]
-            self.port = dsn_info[1].split('/')[0]  
-            self.service_name = dsn_info[1].split('/')[1] 
+            self.port = dsn_info[1].split('/')[0]
+            self.service_name = dsn_info[1].split('/')[1]
 
     def conectar(self):
         try:
             dsn = f"{self.host}:{self.port}/{self.service_name}"
             self.conexao = oracledb.connect(user=self.user, password=self.password, dsn=dsn)
+            self.conectado = True  
             print("Conexão com o banco de dados estabelecida com sucesso.")
         except oracledb.DatabaseError as e:
             print(f"Erro ao conectar ao banco de dados: {e}")
 
     def fechar_conexao(self):
-        if self.conectado:
+        if self.conectado: 
             self.conexao.close()
-            self.conectado = False  
-            print("Conexão já está fechada.")
+            self.conectado = False 
+            print("Conexão com o banco fechada.")
+        else:
+            print("")
 
     def executar_query(self, query, parametros=None):
         cursor = self.conexao.cursor()
@@ -37,7 +41,7 @@ class ConexaoBanco:
                 cursor.execute(query, parametros)
             else:
                 cursor.execute(query)
-            return cursor.fetchall() 
+            return cursor.fetchall()
         except oracledb.DatabaseError as e:
             print(f"Erro ao executar a operação: {e}")
             return None
@@ -48,10 +52,10 @@ class ConexaoBanco:
         cursor = self.conexao.cursor()
         try:
             cursor.execute(query, parametros)
-            self.conexao.commit()  
+            self.conexao.commit()
             print("Operação executada com sucesso.")
         except oracledb.DatabaseError as e:
             print(f"Erro ao executar a operação: {e}")
-            self.conexao.rollback()  
+            self.conexao.rollback()
         finally:
             cursor.close()
