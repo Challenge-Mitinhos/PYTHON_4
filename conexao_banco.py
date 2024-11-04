@@ -1,5 +1,6 @@
 import oracledb
 import json
+import os
 
 class ConexaoBanco:
     def __init__(self):
@@ -8,7 +9,8 @@ class ConexaoBanco:
         self.conectado = False 
 
     def carregar_configuracoes(self):
-        with open('oracle_conexao.json') as f:
+        file_path = os.path.join(os.path.dirname(__file__), 'oracle_conexao.json')
+        with open(file_path) as f:
             config = json.load(f)
             self.user = config[0]['user']
             self.password = config[0]['password']
@@ -32,7 +34,7 @@ class ConexaoBanco:
             self.conectado = False 
             print("Conexão com o banco fechada.")
         else:
-            print("")
+            print("Nenhuma conexão para fechar.")
 
     def executar_query(self, query, parametros=None):
         cursor = self.conexao.cursor()
@@ -59,3 +61,7 @@ class ConexaoBanco:
             self.conexao.rollback()
         finally:
             cursor.close()
+
+if __name__ == "__main__":
+    conexao = ConexaoBanco()
+    conexao.conectar()
